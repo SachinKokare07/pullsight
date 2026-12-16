@@ -1,7 +1,8 @@
 import 'dotenv/config';
+import { Buffer } from 'node:buffer';
 import Fastify from 'fastify';
 import { verifySignature } from './webhook/verify.js';
-import { Buffer } from 'node:buffer';
+import { reviewQueue } from './queue/reviewQueue.js';
 
 const app = Fastify({ logger: true });
 
@@ -12,6 +13,8 @@ app.addContentTypeParser('application/json', { parseAs: 'buffer' }, (_req, body,
 
 app.get('/health', async () => ({ ok: true }));
 
+const REVIEWABLE_ACTIONS = new Set(['opened', 'synchronize', 'reopened']);
+
 app.post('/webhook', async (req, reply) => {
   const raw = req.body as Buffer;
   const sig = req.headers['x-hub-signature-256'] as string | undefined;
@@ -20,8 +23,8 @@ app.post('/webhook', async (req, reply) => {
     return reply.code(401).send({ error: 'invalid signature' });
   }
 
-  const event = req.headers['x-github-event'];
-  const delivery = req.headers['x-github-delivery'];
+  const event = req.headers['x-github-event'] as string;
+  const delivery = req.headers['x-github-delivery'] as string;
   const payload = JSON.parse(raw.toString('utf8'));
 
   req.log.info(
@@ -34,6 +37,30 @@ app.post('/webhook', async (req, reply) => {
     },
     'webhook received'
   );
+
+  if (event === 'pull_request' && REVIEWABLE_ACTIONS.has(payload.action)) {
+    const repo: string = payload.repository.full_name;
+    const prNumber: number = payload.pull_request.number;
+    const headSha: string = payload.pull_request.head.sha;
+
+    // Same repo + PR + commit = same job ID, so duplicate deliveries are ignored.
+    const jobId = `${repo.replace('/', '_')}-pr${prNumber}-${headSha}`;
+
+    await reviewQueue.add(
+      'review-pr',
+      {
+        deliveryId: delivery,
+        installationId: payload.installation?.id,
+        repo,
+        prNumber,
+        headSha,
+        action: payload.action,
+      },
+      { jobId, attempts: 3, backoff: { type: 'exponential', delay: 5000 } }
+    );
+
+    req.log.info({ jobId }, 'review job queued');
+  }
 
   return reply.code(202).send({ received: true });
 });
