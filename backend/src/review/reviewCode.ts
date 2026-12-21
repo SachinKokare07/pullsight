@@ -8,6 +8,7 @@ function requireEnv(name: string): string {
 }
 const apiKey = requireEnv('GEMINI_API_KEY');
 const model = requireEnv('GEMINI_MODEL');
+export const modelName = model;
 
 const MAX_PATCH_CHARS = 30_000;
 const SKIP_FILES =
@@ -36,7 +37,7 @@ const FindingSchema = z.object({
   suggestion: z.string().default(''),
 });
 export type Finding = z.infer<typeof FindingSchema>;
-export type ReviewedFinding = Finding & { lineText: string };
+export type ReviewedFinding = Finding & { lineText: string; occurrence: number };
 
 const SYSTEM_PROMPT = `You are a senior backend engineer reviewing one file of a pull request.
 Look only for these problems: ${CATEGORIES.join(', ')}.
@@ -119,10 +120,26 @@ function parseFindings(raw: string, addedText: Map<number, string>) {
     const result = FindingSchema.safeParse(item);
     // Keep a finding only if its shape is valid AND it points at a really added line.
     if (result.success && addedText.has(result.data.line)) {
-      findings.push({ ...result.data, lineText: addedText.get(result.data.line) ?? '' });
+            findings.push({
+        ...result.data,
+        lineText: addedText.get(result.data.line) ?? '',
+        occurrence: occurrenceOf(addedText, result.data.line),
+      });
     } else {
       dropped++;
     }
   }
   return { findings, dropped };
+}
+
+// If the same code text appears on several added lines, this says which one it is (1st, 2nd, ...).
+// It depends only on the file, not on what the model reported, so it stays stable between runs.
+function occurrenceOf(addedText: Map<number, string>, line: number): number {
+  const target = (addedText.get(line) ?? '').trim();
+  let n = 0;
+  for (const [l, text] of addedText) {
+    if (text.trim() === target) n++;
+    if (l === line) break;
+  }
+  return n;
 }
