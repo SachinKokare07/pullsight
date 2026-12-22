@@ -1,0 +1,7 @@
+{
+  "set": "tuning",
+  "file": "n-plus-one.js",
+  "expected": [
+    { "line": 10, "category": "n_plus_one" }
+  ]
+}

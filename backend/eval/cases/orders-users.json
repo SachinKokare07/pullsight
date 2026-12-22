@@ -1,0 +1,14 @@
+{
+  "set": "tuning",
+  "file": "orders-users.js",
+  "expected": [
+    { "line": 7, "category": "hardcoded_secret" },
+    { "line": 10, "category": "missing_error_handling" },
+    { "line": 13, "category": "n_plus_one" },
+    { "line": 13, "category": "unsafe_query" },
+    { "line": 20, "category": "missing_error_handling" },
+    { "line": 21, "category": "unsafe_query" },
+    { "line": 13, "category": "missing_error_handling" },
+    { "line": 21, "category": "missing_validation" }
+  ]
+}

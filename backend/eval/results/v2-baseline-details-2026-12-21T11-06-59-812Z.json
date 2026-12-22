@@ -1,0 +1,79 @@
+{
+  "label": "v2-baseline-details",
+  "model": "gemini-3.5-flash-lite",
+  "repeats": 3,
+  "cases": 2,
+  "runs": 6,
+  "failedRuns": 0,
+  "precision": "86%",
+  "recall": "90%",
+  "falseAlarmsPerFile": "0.50",
+  "avgSeconds": "4.0",
+  "totals": {
+    "tp": 19,
+    "fp": 3,
+    "fn": 2,
+    "dup": 6,
+    "ms": 24071
+  },
+  "perCase": {
+    "clean-orders": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "dup": 0,
+      "ms": 12622,
+      "runs": 3
+    },
+    "orders-users": {
+      "tp": 19,
+      "fp": 3,
+      "fn": 2,
+      "dup": 6,
+      "ms": 11449,
+      "runs": 3
+    }
+  },
+  "details": [
+    {
+      "case": "orders-users",
+      "run": 1,
+      "kind": "false_alarm",
+      "line": 19,
+      "category": "missing_validation",
+      "message": "Request body data used without validation."
+    },
+    {
+      "case": "orders-users",
+      "run": 1,
+      "kind": "missed",
+      "line": 21,
+      "category": "missing_validation",
+      "message": ""
+    },
+    {
+      "case": "orders-users",
+      "run": 2,
+      "kind": "false_alarm",
+      "line": 13,
+      "category": "missing_error_handling",
+      "message": "Database query call inside loop has no error handling"
+    },
+    {
+      "case": "orders-users",
+      "run": 3,
+      "kind": "false_alarm",
+      "line": 19,
+      "category": "missing_validation",
+      "message": "Request body data used without validation"
+    },
+    {
+      "case": "orders-users",
+      "run": 3,
+      "kind": "missed",
+      "line": 21,
+      "category": "missing_validation",
+      "message": ""
+    }
+  ]
+}

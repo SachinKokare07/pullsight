@@ -1,0 +1,11 @@
+{
+  "set": "held-out",
+  "file": "heldout-mixed.js",
+  "expected": [
+    { "line": 7, "category": "missing_validation" },
+    { "line": 8, "category": "unsafe_query" },
+    { "line": 8, "category": "missing_error_handling" },
+    { "line": 23, "category": "missing_error_handling" },
+    { "line": 26, "category": "n_plus_one" }
+  ]
+}

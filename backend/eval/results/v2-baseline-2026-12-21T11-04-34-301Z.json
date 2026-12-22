@@ -1,0 +1,37 @@
+{
+  "label": "v2-baseline",
+  "model": "gemini-3.5-flash-lite",
+  "repeats": 3,
+  "cases": 2,
+  "runs": 6,
+  "failedRuns": 0,
+  "precision": "76%",
+  "recall": "90%",
+  "falseAlarmsPerFile": "1.00",
+  "avgSeconds": "5.7",
+  "totals": {
+    "tp": 19,
+    "fp": 6,
+    "fn": 2,
+    "dup": 6,
+    "ms": 34078
+  },
+  "perCase": {
+    "clean-orders": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "dup": 0,
+      "ms": 14454,
+      "runs": 3
+    },
+    "orders-users": {
+      "tp": 19,
+      "fp": 6,
+      "fn": 2,
+      "dup": 6,
+      "ms": 19624,
+      "runs": 3
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "set": "tuning",
+  "file": "missing-validation.js",
+  "expected": [
+    { "line": 9, "category": "missing_validation" }
+  ]
+}

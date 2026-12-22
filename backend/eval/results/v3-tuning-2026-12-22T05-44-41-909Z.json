@@ -1,0 +1,62 @@
+{
+  "label": "v3-tuning",
+  "model": "gemini-3.5-flash-lite",
+  "repeats": 3,
+  "cases": 5,
+  "runs": 15,
+  "failedRuns": 0,
+  "precision": "100%",
+  "recall": "100%",
+  "falseAlarmsPerFile": "0.00",
+  "avgSeconds": "4.0",
+  "totals": {
+    "tp": 30,
+    "fp": 0,
+    "fn": 0,
+    "dup": 6,
+    "ms": 59328
+  },
+  "perCase": {
+    "clean-orders": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "dup": 0,
+      "ms": 8943,
+      "runs": 3
+    },
+    "clean-validated": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "dup": 0,
+      "ms": 7421,
+      "runs": 3
+    },
+    "missing-validation": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "dup": 1,
+      "ms": 15873,
+      "runs": 3
+    },
+    "n-plus-one": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "dup": 0,
+      "ms": 11901,
+      "runs": 3
+    },
+    "orders-users": {
+      "tp": 24,
+      "fp": 0,
+      "fn": 0,
+      "dup": 5,
+      "ms": 15190,
+      "runs": 3
+    }
+  },
+  "details": []
+}
