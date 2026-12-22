@@ -1,0 +1,95 @@
+{
+  "label": "v3-heldout",
+  "model": "gemini-3.5-flash-lite",
+  "repeats": 3,
+  "cases": 3,
+  "runs": 9,
+  "failedRuns": 0,
+  "precision": "100%",
+  "recall": "71%",
+  "falseAlarmsPerFile": "0.00",
+  "avgSeconds": "3.1",
+  "totals": {
+    "tp": 15,
+    "fp": 0,
+    "fn": 6,
+    "dup": 2,
+    "ms": 27940
+  },
+  "perCase": {
+    "heldout-clean": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "dup": 0,
+      "ms": 11440,
+      "runs": 3
+    },
+    "heldout-mixed": {
+      "tp": 12,
+      "fp": 0,
+      "fn": 3,
+      "dup": 2,
+      "ms": 6990,
+      "runs": 3
+    },
+    "heldout-secrets": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 3,
+      "dup": 0,
+      "ms": 9510,
+      "runs": 3
+    }
+  },
+  "details": [
+    {
+      "case": "heldout-mixed",
+      "run": 1,
+      "kind": "missed",
+      "line": 7,
+      "category": "missing_validation",
+      "message": ""
+    },
+    {
+      "case": "heldout-mixed",
+      "run": 2,
+      "kind": "missed",
+      "line": 7,
+      "category": "missing_validation",
+      "message": ""
+    },
+    {
+      "case": "heldout-mixed",
+      "run": 3,
+      "kind": "missed",
+      "line": 7,
+      "category": "missing_validation",
+      "message": ""
+    },
+    {
+      "case": "heldout-secrets",
+      "run": 1,
+      "kind": "missed",
+      "line": 11,
+      "category": "missing_validation",
+      "message": ""
+    },
+    {
+      "case": "heldout-secrets",
+      "run": 2,
+      "kind": "missed",
+      "line": 11,
+      "category": "missing_validation",
+      "message": ""
+    },
+    {
+      "case": "heldout-secrets",
+      "run": 3,
+      "kind": "missed",
+      "line": 11,
+      "category": "missing_validation",
+      "message": ""
+    }
+  ]
+}

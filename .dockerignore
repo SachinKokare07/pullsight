@@ -1,0 +1,5 @@
+.git
+**/node_modules
+backend/.env
+**/*.pem
+backend/eval/results
