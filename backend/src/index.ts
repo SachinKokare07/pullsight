@@ -56,7 +56,7 @@ app.post('/webhook', async (req, reply) => {
         headSha,
         action: payload.action,
       },
-      { jobId, attempts: 3, backoff: { type: 'exponential', delay: 5000 } }
+      { jobId, attempts: 5, backoff: { type: 'exponential', delay: 15000 } }
     );
 
     req.log.info({ jobId }, 'review job queued');

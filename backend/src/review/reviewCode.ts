@@ -8,6 +8,7 @@ function requireEnv(name: string): string {
 }
 const apiKey = requireEnv('GEMINI_API_KEY');
 const model = requireEnv('GEMINI_MODEL');
+const fallbackModel = process.env.GEMINI_FALLBACK_MODEL; // optional
 export const modelName = model;
 
 const MAX_PATCH_CHARS = 30_000;
@@ -75,28 +76,7 @@ export async function reviewFile(
     `File: ${filename}\n\n` +
     `Changed code (L<number> is the line number in the new file, + added, - removed):\n\n${text}`;
 
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-        contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-        generationConfig: { temperature: 0.2, responseMimeType: 'application/json' },
-      }),
-      signal: AbortSignal.timeout(60_000),
-    }
-  );
-
-  if (!res.ok) {
-    const detail = (await res.text()).slice(0, 300);
-    throw new Error(`Gemini API error ${res.status}: ${detail}`);
-  }
-
-  const data: any = await res.json();
-  const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (typeof raw !== 'string') throw new Error('Gemini returned no text');
+  const raw = await generate(userPrompt);
 
   return parseFindings(raw, addedText);
 }
@@ -120,7 +100,7 @@ function parseFindings(raw: string, addedText: Map<number, string>) {
     const result = FindingSchema.safeParse(item);
     // Keep a finding only if its shape is valid AND it points at a really added line.
     if (result.success && addedText.has(result.data.line)) {
-            findings.push({
+      findings.push({
         ...result.data,
         lineText: addedText.get(result.data.line) ?? '',
         occurrence: occurrenceOf(addedText, result.data.line),
@@ -142,4 +122,53 @@ function occurrenceOf(addedText: Map<number, string>, line: number): number {
     if (l === line) break;
   }
   return n;
+}
+
+async function callGemini(modelId: string, userPrompt: string): Promise<string> {
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+        contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+        generationConfig: { temperature: 0.2, responseMimeType: 'application/json' },
+      }),
+      signal: AbortSignal.timeout(60_000),
+    }
+  );
+
+  if (!res.ok) {
+    const detail = (await res.text()).slice(0, 300);
+    const err = new Error(`Gemini API error ${res.status} (${modelId}): ${detail}`) as Error & {
+      status?: number;
+    };
+    err.status = res.status;
+    throw err;
+  }
+
+  const data: any = await res.json();
+  const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+  if (typeof raw !== 'string') throw new Error('Gemini returned no text');
+  return raw;
+}
+
+// Statuses that mean "this model cannot answer right now": not found, rate limited, server error, overloaded.
+const UNAVAILABLE_STATUSES = new Set([404, 429, 500, 503]);
+
+// Try the main model. If it is unavailable or too slow, try the fallback model once.
+async function generate(userPrompt: string): Promise<string> {
+  try {
+    return await callGemini(model, userPrompt);
+  } catch (err) {
+    const status = (err as { status?: number }).status;
+    const unavailable =
+      status !== undefined ? UNAVAILABLE_STATUSES.has(status) : (err as Error).name === 'TimeoutError';
+    if (unavailable && fallbackModel && fallbackModel !== model) {
+      console.warn(`[review] ${model} unavailable (${status ?? 'timeout'}), trying ${fallbackModel}`);
+      return await callGemini(fallbackModel, userPrompt);
+    }
+    throw err;
+  }
 }
