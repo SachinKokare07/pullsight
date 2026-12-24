@@ -3,6 +3,8 @@ import { Buffer } from 'node:buffer';
 import Fastify from 'fastify';
 import { verifySignature } from './webhook/verify.js';
 import { reviewQueue } from './queue/reviewQueue.js';
+import { initDb } from './db/db.js';
+import { registerApi } from './api/routes.js';
 
 const app = Fastify({ logger: true });
 
@@ -64,5 +66,8 @@ app.post('/webhook', async (req, reply) => {
 
   return reply.code(202).send({ received: true });
 });
+
+await initDb();
+registerApi(app);
 
 app.listen({ port: Number(process.env.PORT ?? 3000), host: '0.0.0.0' });

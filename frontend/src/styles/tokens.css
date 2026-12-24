@@ -1,0 +1,26 @@
+:root {
+  color-scheme: light;
+  --paper: #F4F1EA;
+  --surface: #FBFAF7;
+  --ink: #12110F;
+  --ink-2: #5B5750;
+  --ink-3: #6F6A60;
+  --line: #E2DDD2;
+  --pine: #0F3D33;
+  --citron: #D4F34A;
+  --code-bg: #101512;
+  --code-text: #E7E5DC;
+  --diff-add-bg: #17301F;
+  --diff-add-text: #7EE2A8;
+  --high: #B42318;
+  --medium: #B7791F;
+  --low: #52606D;
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-ui: "Instrument Sans", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, monospace;
+  font-family: var(--font-ui);
+  color: var(--ink);
+  background: var(--paper);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
