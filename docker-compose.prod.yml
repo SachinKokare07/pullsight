@@ -1,0 +1,75 @@
+services:
+  redis:
+    image: redis:7
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pullsight
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: pullsight
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pullsight -d pullsight"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  app:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    command: ["npx", "tsx", "src/index.ts"]
+    env_file: ./backend/.env
+    environment:
+      REDIS_URL: redis://redis:6379
+      DATABASE_URL: postgres://pullsight:${POSTGRES_PASSWORD}@postgres:5432/pullsight
+    depends_on:
+      redis:
+        condition: service_started
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    command: ["npx", "tsx", "src/worker.ts"]
+    env_file: ./backend/.env
+    environment:
+      REDIS_URL: redis://redis:6379
+      DATABASE_URL: postgres://pullsight:${POSTGRES_PASSWORD}@postgres:5432/pullsight
+    volumes:
+      - ./backend/github-app.pem:/app/github-app.pem:ro
+    depends_on:
+      redis:
+        condition: service_started
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: deploy/web.Dockerfile
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?set SITE_ADDRESS in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:
